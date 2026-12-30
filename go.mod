@@ -1,4 +1,4 @@
-module expenditure-app
+module expenditures
 
 go 1.23
 

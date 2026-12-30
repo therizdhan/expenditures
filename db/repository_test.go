@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+        "path/filepath"
 	"testing"
 )
 
@@ -9,7 +10,7 @@ func TestRepositoryOperations(t *testing.T) {
 	ctx := context.Background()
 
 	// Initialize in-memory SQLite database using shared cache for connection persistence
-	sqlDB, err := InitDB("file::memory:?cache=shared")
+	sqlDB, err := InitDB(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
 		t.Fatalf("InitDB failed: %v", err)
 	}
