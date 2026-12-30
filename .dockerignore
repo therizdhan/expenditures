@@ -1,0 +1,19 @@
+# Version control
+.git
+.gitignore
+
+# Local data and databases
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Docker files
+Dockerfile
+docker-compose.yml
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

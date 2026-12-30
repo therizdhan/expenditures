@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: expenditures
+    ports:
+      - "8180:8080"
+    environment:
+      - PORT=8080
+      - DB_PATH=/app/data/expenses.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
