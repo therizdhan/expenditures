@@ -2,8 +2,8 @@ package db
 
 import (
 	"context"
-	_ "embed"
 	"database/sql"
+	_ "embed"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -18,19 +18,26 @@ var schemaSQL string
 // InitDB initializes the SQLite database at dbPath, creates parent directories if needed,
 // applies pragmas (WAL mode, busy timeout), executes schema.sql, and verifies connection with Ping.
 func InitDB(dbPath string) (*sql.DB, error) {
-	// Ensure parent directories exist
-	dir := filepath.Dir(dbPath)
-	if dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, 0755); err != nil {
-			return nil, fmt.Errorf("failed to create database directory: %w", err)
+	var dsn string
+	if dbPath == ":memory:" {
+		dsn = "file::memory:?cache=shared&_pragma=busy_timeout(5000)"
+	} else {
+		dir := filepath.Dir(dbPath)
+		if dir != "" && dir != "." {
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return nil, fmt.Errorf("failed to create database directory: %w", err)
+			}
 		}
+		dsn = fmt.Sprintf("file:%s?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)", dbPath)
 	}
 
-	// Open SQLite database with WAL mode and busy timeout pragmas
-	dsn := fmt.Sprintf("file:%s?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)", dbPath)
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
+	}
+
+	if dbPath == ":memory:" {
+		db.SetMaxOpenConns(1)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
