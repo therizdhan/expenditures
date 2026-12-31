@@ -4,6 +4,7 @@ import (
 	"embed"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"net/http"
 	"strconv"
 	"strings"
@@ -13,8 +14,8 @@ import (
 	"expenditures/services"
 )
 
-//go:embed templates/*
-var templateFS embed.FS
+//go:embed templates/* static/*
+var contentFS embed.FS
 
 // Handler encapsulates HTTP handlers and dependencies for the web UI.
 type Handler struct {
@@ -26,7 +27,7 @@ type Handler struct {
 func NewHandler(service *services.LedgerService) (*Handler, error) {
 	tmpl, err := template.New("").Funcs(template.FuncMap{
 		"FormatCurrency": services.FormatCurrency,
-	}).ParseFS(templateFS, "templates/*.html")
+	}).ParseFS(contentFS, "templates/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse HTML templates: %w", err)
 	}
@@ -45,6 +46,25 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /expenses/{id}", h.HandleUpdateExpense)
 	mux.HandleFunc("DELETE /expenses/{id}", h.HandleDeleteExpense)
 	mux.HandleFunc("GET /export.csv", h.HandleExportCSV)
+	mux.HandleFunc("GET /sw.js", h.HandleServiceWorker)
+
+	staticSub, err := fs.Sub(contentFS, "static")
+	if err != nil {
+		panic(fmt.Sprintf("failed to create static sub filesystem: %v", err))
+	}
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub))))
+}
+
+// HandleServiceWorker serves sw.js with the required Service-Worker-Allowed header.
+func (h *Handler) HandleServiceWorker(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Service-Worker-Allowed", "/")
+	w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+	swBytes, err := fs.ReadFile(contentFS, "static/sw.js")
+	if err != nil {
+		http.Error(w, "Service worker not found", http.StatusNotFound)
+		return
+	}
+	w.Write(swBytes)
 }
 
 // PageData holds data passed to index.html

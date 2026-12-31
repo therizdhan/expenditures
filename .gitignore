@@ -19,6 +19,8 @@ dist/
 # OS generated files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
 # Test binary, built with `go test -c`
 *.test
@@ -31,21 +33,28 @@ coverage.xml
 *.coverprofile
 profile.cov
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# Dependency directories
+vendor/
 
 # Go workspace file
 go.work
 go.work.sum
 
-# env file
+# Environment files and secrets
 .env
+.env.*
 
-# Editor/IDE
+# Editor/IDE files
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# Others
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Agent instructions / internal files
 AGENTS.md
