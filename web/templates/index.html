@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenditure Tracker</title>
+    <!-- Pico.css CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <!-- HTMX 2.x CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+    <style>
+        body { padding-top: 2rem; }
+        .text-right { text-align: right; }
+        .actions { white-space: nowrap; width: 1%; }
+        .actions button { padding: 0.25rem 0.5rem; font-size: 0.85rem; margin-bottom: 0; margin-right: 0.25rem; }
+        table th, table td { vertical-align: middle; }
+        .quick-add-row input { margin-bottom: 0; }
+        #total-badge { font-size: 1.1rem; font-weight: bold; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+        .top-bar-left, .top-bar-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .top-bar input[type="month"] { margin-bottom: 0; width: auto; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h2>Expenditure Tracker</h2>
+        </header>
+
+        <!-- Top Bar: Month Filter, Total Spend Badge, Export CSV -->
+        <section class="top-bar">
+            <div class="top-bar-left">
+                <label for="month-filter" style="margin-bottom:0;">Month:</label>
+                <input type="month" id="month-filter" name="month" value="{{.YearMonth}}" 
+                       hx-get="/" hx-target="main" hx-push-url="true" hx-include="#month-filter">
+                {{if .YearMonth}}
+                <a href="/" class="outline secondary" role="button" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Show All</a>
+                {{end}}
+            </div>
+            <div class="top-bar-right">
+                <div>
+                    <span>Total Spend: </span>
+                    <span id="total-badge" class="badge">{{FormatCurrency .Total}}</span>
+                </div>
+                <a href="/export.csv{{if .YearMonth}}?month={{.YearMonth}}{{end}}" role="button" class="outline">Export CSV</a>
+            </div>
+        </section>
+
+        <!-- Expense Table with Quick-Add Row -->
+        <section id="expense-container">
+            <div class="overflow-auto">
+                <table class="striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th class="text-right">Amount</th>
+                            <th class="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expense-rows">
+                        <!-- Quick Add Row -->
+                        <tr class="quick-add-row" id="quick-add-form">
+                            <td><input type="date" name="spent_date" value="{{.Today}}" required form="add-form"></td>
+                            <td>
+                                <input type="text" name="category" placeholder="Category" list="categories-list" required form="add-form">
+                                <datalist id="categories-list">
+                                    <option value="Food">
+                                    <option value="Transport">
+                                    <option value="Utilities">
+                                    <option value="Entertainment">
+                                    <option value="Health">
+                                    <option value="Shopping">
+                                    <option value="Other">
+                                </datalist>
+                            </td>
+                            <td><input type="text" name="description" placeholder="Description" required form="add-form"></td>
+                            <td><input type="number" name="amount" placeholder="0" min="1" step="1" inputmode="numeric" required form="add-form"></td>
+                            <td class="actions">
+                                <form id="add-form" hx-post="/expenses{{if .YearMonth}}?month={{.YearMonth}}{{end}}" hx-target="#expense-rows" hx-swap="afterbegin" hx-on::after-request="if(event.detail.successful) this.reset();">
+                                    <button type="submit" class="primary">Add</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Existing Expense Rows -->
+                        {{range .Expenses}}
+                            {{template "row" .}}
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            {{if not .Expenses}}
+            <p style="text-align: center; color: var(--muted-color); margin-top: 2rem;">No expenses found for this period.</p>
+            {{end}}
+        </section>
+    </main>
+</body>
+</html>
