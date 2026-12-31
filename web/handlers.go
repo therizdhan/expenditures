@@ -1,20 +1,22 @@
 package web
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
-	"expenditures/db"
-	"expenditures/services"
+	"expenditure-app/db"
+	"expenditure-app/services"
 )
 
-//go:embed templates/*
-var templateFS embed.FS
+//go:embed templates/* static/*
+var contentFS embed.FS
 
 // Handler encapsulates HTTP handlers and dependencies for the web UI.
 type Handler struct {
@@ -26,7 +28,7 @@ type Handler struct {
 func NewHandler(service *services.LedgerService) (*Handler, error) {
 	tmpl, err := template.New("").Funcs(template.FuncMap{
 		"FormatCurrency": services.FormatCurrency,
-	}).ParseFS(templateFS, "templates/*.html")
+	}).ParseFS(contentFS, "templates/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse HTML templates: %w", err)
 	}
@@ -38,6 +40,24 @@ func NewHandler(service *services.LedgerService) (*Handler, error) {
 
 // RegisterRoutes registers all web and API routes on the provided ServeMux.
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+	// Serve static files (/static/*)
+	staticSub, err := fs.Sub(contentFS, "static")
+	if err == nil {
+		mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub))))
+	}
+
+	// Serve Service Worker with Service-Worker-Allowed header
+	mux.HandleFunc("GET /sw.js", func(w http.ResponseWriter, r *http.Request) {
+		swBytes, err := fs.ReadFile(contentFS, "static/sw.js")
+		if err != nil {
+			http.Error(w, "Service Worker not found", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Service-Worker-Allowed", "/")
+		w.Write(swBytes)
+	})
+
 	mux.HandleFunc("GET /", h.HandleIndex)
 	mux.HandleFunc("POST /expenses", h.HandleCreateExpense)
 	mux.HandleFunc("GET /expenses/{id}/edit", h.HandleEditExpenseForm)
