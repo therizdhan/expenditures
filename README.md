@@ -1,13 +1,12 @@
 # Expenditure Tracker App
 
-A modular, lightweight Go expenditure tracker built with the standard library (`net/http` for Go 1.22+ routing), `modernc.org/sqlite` (pure Go SQLite driver with WAL mode), and `database/sql`, featuring Progressive Web App (PWA) support and an interactive spreadsheet UI.
+A modular, lightweight Go expenditure tracker built with the standard library (`net/http` for Go 1.22+ routing), `modernc.org/sqlite` (pure Go SQLite driver with WAL mode), and `database/sql`.
 
 ---
 
-## Primary Purpose & Capabilities
-The Expenditure Tracker app serves as a high-performance financial ledger designed to record, categorize, update, delete, and analyze daily and monthly expenses. Key capabilities include:
-- **Progressive Web App (PWA)**: Fully installable with offline support, service worker caching, and responsive mobile-optimized UI.
-- **Exact Integer Currency Storage**: Prevents floating-point precision issues by storing amounts in exact integer currency units (no decimals).
+## What is this App For?
+The Expenditure Tracker app allows users to record, categorize, update, delete, and analyze daily and monthly expenditures. Key capabilities include:
+- **Exact Integer Currency Storage**: Avoids floating-point precision issues by storing amounts in exact integer currency units (no decimals).
 - **SQLite WAL Mode**: High-performance concurrent reads and writes with SQLite Write-Ahead Logging.
 - **Business Logic & Validation**: Strict input validation for dates (`YYYY-MM-DD`), non-empty categories and descriptions, and positive amounts.
 - **CSV Export & Import**: Clean CSV export (with UTF-8 BOM for Microsoft Excel compatibility) and robust import validation.
@@ -26,9 +25,6 @@ The Expenditure Tracker app serves as a high-performance financial ledger design
 ├── Dockerfile              # Multi-stage Docker build (golang:1.23-alpine -> alpine:latest)
 ├── docker-compose.yml      # Docker Compose configuration (port 8080, volume mount ./data)
 ├── go.mod                  # Go module definition
-├── cmd/
-│   └── server/
-│       └── main.go         # Application entrypoint & HTTP server lifecycle
 ├── db/
 │   ├── schema.sql          # SQLite schema & indexes
 │   ├── db.go               # Database initialization & WAL pragmas
@@ -38,16 +34,6 @@ The Expenditure Tracker app serves as a high-performance financial ledger design
 ├── services/
 │   ├── ledger.go           # Business logic, validation, currency formatting, CSV import/export
 │   └── ledger_test.go      # Service & CSV round-trip unit tests
-├── web/
-│   ├── handlers.go         # HTTP handlers (UI, CRUD, CSV export, static files, service worker)
-│   ├── static/
-│   │   ├── manifest.json   # PWA manifest
-│   │   ├── sw.js           # PWA service worker
-│   │   ├── icon-192.svg    # PWA icon (192x192)
-│   │   └── icon-512.svg    # PWA icon (512x512)
-│   └── templates/
-│       ├── index.html      # Spreadsheet UI & PWA registration
-│       └── row.html        # Table row partials (view & edit)
 └── README.md
 ```
 
@@ -71,12 +57,12 @@ The Expenditure Tracker app serves as a high-performance financial ledger design
 ## How to Run the App
 
 ### Option A: Run Locally with Go
-1. Start the server (defaults to port `8080` and database `./data/expenses.db`):
+1. Set the database path environment variable (optional; defaults to `./data/expenses.db`):
    ```bash
-   go run ./cmd/server/main.go
+   export DB_PATH="./data/expenses.db"
+   export PORT="8080"
    ```
-2. Open your browser at `http://localhost:8080`.
-3. Run tests to verify setup:
+2. Run tests to verify setup:
    ```bash
    go test -v -race ./...
    ```
