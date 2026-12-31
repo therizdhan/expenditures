@@ -10,9 +10,9 @@ import (
 	"syscall"
 	"time"
 
-	"expenditure-app/db"
-	"expenditure-app/services"
-	"expenditure-app/web"
+	"expenditures/db"
+	"expenditures/services"
+	"expenditures/web"
 )
 
 func main() {

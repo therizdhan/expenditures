@@ -189,3 +189,15 @@ func (r *Repository) MonthlySummary(ctx context.Context, yearMonth string) (tota
 
 	return total, byCategory, nil
 }
+
+func (r *Repository) GetExpenseByID(ctx context.Context, id int64) (Expense, error) {
+	var e Expense
+	err := r.db.QueryRowContext(ctx,
+		`SELECT id, spent_date, category, description, amount, created_at FROM expenses WHERE id = ?`,
+		id,
+	).Scan(&e.ID, &e.SpentDate, &e.Category, &e.Description, &e.Amount, &e.CreatedAt)
+	if err != nil {
+		return Expense{}, fmt.Errorf("get expense by id %d: %w", id, err)
+	}
+	return e, nil
+}

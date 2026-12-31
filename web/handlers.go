@@ -1,7 +1,6 @@
 package web
 
 import (
-	"context"
 	"embed"
 	"fmt"
 	"html/template"
@@ -10,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"expenditure-app/db"
-	"expenditure-app/services"
+	"expenditures/db"
+	"expenditures/services"
 )
 
 //go:embed templates/*

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"expenditure-app/db"
+	"expenditures/db"
 )
 
 // LedgerService wraps db.Repository to provide business logic, validation, currency formatting, and CSV import/export.
@@ -215,7 +215,7 @@ func (s *LedgerService) ImportCSV(ctx context.Context, r io.Reader) (imported in
 			Amount:      amount,
 		}
 
-		if err := s.CreateExpense(ctx, exp); err != nil {
+		if _, err := s.CreateExpense(ctx, exp); err != nil {
 			continue // Skip validation-failing rows
 		}
 
@@ -223,4 +223,12 @@ func (s *LedgerService) ImportCSV(ctx context.Context, r io.Reader) (imported in
 	}
 
 	return imported, nil
+}
+
+// GetExpense retrieves a single expense by ID.
+func (s *LedgerService) GetExpense(ctx context.Context, id int64) (db.Expense, error) {
+	if id <= 0 {
+		return db.Expense{}, fmt.Errorf("invalid expense ID: %d", id)
+	}
+	return s.repo.GetExpenseByID(ctx, id)
 }

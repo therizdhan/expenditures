@@ -44,7 +44,7 @@ The Expenditure Tracker app allows users to record, categorize, update, delete, 
 1. **Clone the Repository**:
    ```bash
    git clone <repository-url>
-   cd expenditure-app
+   cd expenditures
    ```
 
 2. **Download Dependencies**:

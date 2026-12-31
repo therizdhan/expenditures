@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"expenditure-app/db"
+	"expenditures/db"
 )
 
 func TestFormatCurrency(t *testing.T) {
