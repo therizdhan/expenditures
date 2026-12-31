@@ -7,6 +7,7 @@ services:
     environment:
       - PORT=8080
       - DB_PATH=/app/data/expenses.db
+      - TZ=Asia/Jakarta
     volumes:
       - ./data:/app/data
     restart: unless-stopped

@@ -1,6 +1,7 @@
 # Stage 1: Build the Go binary
 FROM golang:1.23-alpine AS builder
 
+# Set working directory
 WORKDIR /app
 
 # Install git and ca-certificates if needed
@@ -17,22 +18,22 @@ COPY . .
 RUN go test -v ./...
 
 # Build static binary with CGO disabled (pure Go sqlite)
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o expenditures .
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o expenditures ./cmd/server
 
 # Stage 2: Minimal runtime image
 FROM alpine:latest
 
+# Set working directory
 WORKDIR /app
 
+# Install ca-certificates and tzdata if needed
 RUN apk add --no-cache ca-certificates tzdata
 
 # Copy binary from builder
-COPY --from=builder /app/expenditures /app/expenditures
+COPY --from=builder /app/expenditures .
 
-# Default environment variables
-ENV PORT=8080
-ENV DB_PATH=/app/data/expenses.db
-
+# Expose the port
 EXPOSE 8080
 
-CMD ["/app/expenditures"]
+# Running the web
+CMD ["./expenditures"]
